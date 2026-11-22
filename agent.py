@@ -1,5 +1,5 @@
 import random
-from extension.board_utils import list_legal_moves_for, take_notes, print_board_ascii
+from extension.board_utils import list_legal_moves_for, take_notes
 
 
 def agent(board, player, var):
@@ -41,7 +41,5 @@ def agent(board, player, var):
         if legal:
             # Randome choice from a list of legal move from all pieces
             piece, move_opt = random.choice(legal)
-
-    # print_board_ascii(board)
 
     return piece, move_opt
