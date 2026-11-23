@@ -70,7 +70,7 @@ def get_capture_moves(legal_moves):
     return capture_moves
 
 def get_best_action(capture_moves, board):
-    piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 8, "Queen": 9, "King": 100}
+    piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 9, "Queen": 9, "King": 100}
 
     highest_capture_value = 0
     best_capture_move = None
