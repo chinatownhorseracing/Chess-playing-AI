@@ -36,10 +36,7 @@ def agent(board, player, var):
         piece, move_opt = greedy(board, player)
         # piece, move_opt = random_algorithm(board, player)
     else:
-        legal = list_legal_moves_for(board, player)
-        if legal:
-            # Randome choice from a list of legal move from all pieces
-            piece, move_opt = random.choice(legal)
+        piece, move_opt = random_algorithm(board, player)
 
     return piece, move_opt
 
