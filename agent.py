@@ -32,18 +32,19 @@ def agent(board, player, var):
     print(f"Ply: {var[0]}")
     
     if player.name == "white":
-        legal = list_legal_moves_for(board, player)
+        # legal = list_legal_moves_for(board, player)
 
-        piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 8, "Queen": 9, "King": 100}
+        # piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 8, "Queen": 9, "King": 100}
 
-        capture_moves = get_capture_moves(legal)
+        # capture_moves = get_capture_moves(legal)
 
-        highest_capture_value, best_capture_move = get_best_action(capture_moves, board)
+        # highest_capture_value, best_capture_move = get_best_action(capture_moves, board)
 
-        if best_capture_move is not None:
-            piece, move_opt = best_capture_move
-        else:
-            piece, move_opt = random.choice(legal)
+        # if best_capture_move is not None:
+        #     piece, move_opt = best_capture_move
+        # elif legal:
+        #         piece, move_opt = random.choice(legal)
+        piece, move_opt = greedy(board, player)
     else:
         legal = list_legal_moves_for(board, player)
         if legal:
@@ -53,7 +54,24 @@ def agent(board, player, var):
     return piece, move_opt
 
 
+def greedy(board, player):
+    piece, move_opt = None, None
 
+    legal = list_legal_moves_for(board, player)
+     
+    piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 8, "Queen": 9, "King": 100}
+
+    capture_moves = get_capture_moves(legal)
+
+    highest_capture_value, best_capture_move = get_best_action(capture_moves, board)
+
+    if best_capture_move is not None:
+        piece, move_opt = best_capture_move
+    elif legal:
+            piece, move_opt = random.choice(legal)
+
+    return piece, move_opt
+     
 
 def get_capture_moves(legal_moves):
     capture_moves = []
