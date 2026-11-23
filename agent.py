@@ -45,9 +45,12 @@ def greedy(board, player):
     piece, move_opt = None, None
 
     legal = list_legal_moves_for(board, player)
-     
-    capture_moves = get_capture_moves(legal)
 
+    # TODO Get checkmate moves
+
+
+    # Get move with highest capture value
+    capture_moves = get_capture_moves(legal)
     highest_capture_value, best_capture_move = get_best_action(capture_moves, board)
 
     if best_capture_move is not None:
