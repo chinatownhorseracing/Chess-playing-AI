@@ -33,6 +33,7 @@ def agent(board, player, var):
     
     if player.name == "white":
         legal = list_legal_moves_for(board, player)
+        print(f"List of legal move 1: {legal[0]}")
         if legal:
             # Randome choice from a list of legal move from all pieces
             piece, move_opt = random.choice(legal)
