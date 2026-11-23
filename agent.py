@@ -49,8 +49,6 @@ def greedy(board, player):
 
     legal = list_legal_moves_for(board, player)
      
-    piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 8, "Queen": 9, "King": 100}
-
     capture_moves = get_capture_moves(legal)
 
     highest_capture_value, best_capture_move = get_best_action(capture_moves, board)
