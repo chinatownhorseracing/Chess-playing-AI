@@ -38,35 +38,11 @@ def agent(board, player, var):
 
         capture_moves = get_capture_moves(legal)
 
-        # highest_capture_value = 0
-        # best_capture_move = None
-        # for piece, piece_movement_option in capture_moves:
-        #     piece_movement_option_captures = piece_movement_option.captures
-        #     for capture_position in piece_movement_option_captures:
-        #         piece_at_capture_position = None
-        #         current_board_pieces = board.get_pieces()
-        #         for board_piece in current_board_pieces:
-        #             board_position = board_piece.position
-        #             if board_position == capture_position:
-        #                 piece_at_capture_position = board_piece
-        #         if piece_at_capture_position is not None:
-        #             captured_piece_name = piece_at_capture_position.name
-        #             captured_piece_value = piece_values[captured_piece_name]
-        #             if captured_piece_value > highest_capture_value:
-        #                 highest_capture_value = captured_piece_value
-        #                 best_capture_move = (piece, piece_movement_option)
-
         highest_capture_value, best_capture_move = get_best_action(capture_moves, board)
 
         if best_capture_move is not None:
             piece, move_opt = best_capture_move
         else:
-            piece, move_opt = random.choice(legal)
-
-
-        # print(f"Legal moves: {legal[0]}")
-        if legal:
-            # Randome choice from a list of legal move from all pieces
             piece, move_opt = random.choice(legal)
     else:
         legal = list_legal_moves_for(board, player)
