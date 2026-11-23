@@ -8,6 +8,7 @@ def agent(board, player, var):
     
     if player.name == "white":
         piece, move_opt = greedy(board, player)
+        # piece, move_opt = random_algorithm(board, player)
     else:
         legal = list_legal_moves_for(board, player)
         if legal:
