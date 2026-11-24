@@ -148,20 +148,7 @@ def minimax_depth_two(board, player):
         piece, move_opt = random.choice(legal)
     return piece, move_opt
 
-    #     if checkmate(temp_board):
-    #         best_move = (piece, piece_movement_option)
-    #         break
-
-    #     current_score = evaluate_board(temp_board, player)
-
-    #     if current_score > best_score:
-    #         best_score = current_score
-    #         best_move = (piece, piece_movement_option)
-
-    # if best_move is not None:
-    #     piece, move_opt = best_move
-
-    # return piece, move_opt
+def minimax():
 
 def evaluate_board(board, player):
     piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 8, "Queen": 9, "King": 0}
