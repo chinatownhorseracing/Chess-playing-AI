@@ -47,7 +47,16 @@ def greedy(board, player):
     legal = list_legal_moves_for(board, player)
 
     # TODO Get checkmate moves
-
+    # For every next legal move of the board
+        # Do the move
+        # If move does checkmate
+            # Return the piece and move
+    for piece, piece_movement_option in legal:
+        temp_board = board.clone()
+        temp_board, temp_piece, temp_move = copy_piece_move(board, piece, piece_movement_option)
+        temp_piece.move(temp_move)
+        
+         
 
     # Get move with highest capture value
     capture_moves = get_capture_moves(legal)
