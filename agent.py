@@ -34,11 +34,12 @@ def agent(board, player, var):
     print(f"Ply: {var[0]}")
     
     if player.name == "white":
-        # piece, move_opt = minimax_depth_one(board, player)
+        piece, move_opt = minimax_depth_one(board, player)
         piece, move_opt = greedy(board, player)
         # piece, move_opt = random_algorithm(board, player)
     else:
-        piece, move_opt = minimax_depth_one(board, player)
+        piece, move_opt = minimax_depth_two(board, player)
+        # piece, move_opt = minimax_depth_one(board, player)
         # piece, move_opt = greedy(board, player)
         # piece, move_opt = random_algorithm(board, player)
         
@@ -99,6 +100,67 @@ def minimax_depth_one(board, player):
         piece, move_opt = best_move
 
     return piece, move_opt
+
+def minimax_depth_two(board, player):
+    piece, move_opt = None, None
+
+    best_score = float("-inf")
+    best_move = None
+
+    legal = list_legal_moves_for(board, player)
+
+    for piece, piece_movement_option in legal:
+        temp_board = board.clone()
+        temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
+        temp_piece.move(temp_move)
+
+        if checkmate(temp_board):
+            best_move = (piece, piece_movement_option)
+            break
+
+        opponent = temp_board.current_player
+        opponent_legal_moves = list_legal_moves_for(temp_board, opponent)
+
+
+        lowest_score = float("inf")
+
+        for opponent_piece, opponent_movement_option in opponent_legal_moves:
+            opponent_temp_board = temp_board.clone()
+            opponent_temp_board, opponent_temp_piece, opponent_temp_move = copy_piece_move(opponent_temp_board, opponent_piece, opponent_movement_option)
+            opponent_temp_piece.move(opponent_temp_move)
+
+            if checkmate(opponent_temp_board):
+                lowest_score = float("-inf")
+                break
+
+            current_score = evaluate_board(opponent_temp_board, player)
+            if current_score < lowest_score:
+                lowest_score = current_score
+
+        if lowest_score > best_score:
+            best_score = lowest_score
+            best_move = (piece, piece_movement_option)
+
+    if best_move is not None:
+        piece, move_opt = best_move
+    elif legal:
+        piece, move_opt = random.choice(legal)
+    return piece, move_opt
+
+    #     if checkmate(temp_board):
+    #         best_move = (piece, piece_movement_option)
+    #         break
+
+    #     current_score = evaluate_board(temp_board, player)
+
+    #     if current_score > best_score:
+    #         best_score = current_score
+    #         best_move = (piece, piece_movement_option)
+
+    # if best_move is not None:
+    #     piece, move_opt = best_move
+
+    # return piece, move_opt
 
 def evaluate_board(board, player):
     piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 8, "Queen": 9, "King": 0}
