@@ -68,6 +68,12 @@ def greedy(board, player):
 
     return piece, move_opt
 
+def minimax_depth_1(board, player):
+    legal = list_legal_moves_for(board, player)
+    for piece, piece_movement_option in legal:
+         temp_board = board.clone()
+         temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
+         temp_piece.move(temp_move)
 
 def get_capture_moves(legal_moves):
     capture_moves = []
@@ -78,7 +84,7 @@ def get_capture_moves(legal_moves):
     return capture_moves
 
 def get_best_action(capture_moves, board):
-    piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 8, "Queen": 9, "King": 100}
+    piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 8, "Queen": 9, "King": 0}
 
     highest_capture_value = 0
     best_capture_move = None
