@@ -38,6 +38,7 @@ def agent(board, player, var):
         # piece, move_opt = random_algorithm(board, player)
     else:
         piece, move_opt = random_algorithm(board, player)
+        # piece, move_opt = minimax_depth_one(board, player)
 
     return piece, move_opt
 
@@ -68,12 +69,50 @@ def greedy(board, player):
 
     return piece, move_opt
 
-def minimax_depth_1(board, player):
+def minimax_depth_one(board, player):
+    piece, move_opt = None, None
+
+    best_score = float("-inf")
+    best_move = None
+
     legal = list_legal_moves_for(board, player)
+
     for piece, piece_movement_option in legal:
-         temp_board = board.clone()
-         temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
-         temp_piece.move(temp_move)
+        temp_board = board.clone()
+        temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
+        temp_piece.move(temp_move)
+
+        if checkmate(temp_board):
+            best_move = (piece, piece_movement_option)
+            break
+
+        current_score = evaluate_board(temp_board, player)
+
+        if current_score > best_score:
+            best_score = current_score
+            best_move = (piece, piece_movement_option)
+
+    if best_move is not None:
+        piece, move_opt = best_move
+
+    return piece, move_opt
+
+def evaluate_board(board, player):
+    piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 8, "Queen": 9, "King": 0}
+     
+    player_total = 0
+    opponent_total = 0
+
+    for piece in board.get_pieces():
+        piece_name = piece.name
+        piece_value = piece_values[piece_name]
+        if piece.player == player:
+            player_total += piece_value
+        else:
+            opponent_total += piece_value
+
+    overall_score = player_total - opponent_total
+    return overall_score
 
 def get_capture_moves(legal_moves):
     capture_moves = []
