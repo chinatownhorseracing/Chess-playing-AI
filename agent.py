@@ -149,6 +149,86 @@ def minimax_depth_two(board, player):
         piece, move_opt = random.choice(legal)
     return piece, move_opt
 
+def minimax_recursive(board, player, depth, maximizingPlayer):
+    # Checkmate detection
+    if checkmate(board):
+        if maximizingPlayer:
+            return float("-inf")
+        else:
+            return float("inf")
+
+    # Generate legal moves
+    current_player = board.current_player
+    legal = list_legal_moves_for(board, current_player)
+
+    # Stalemate detection
+    if len(legal) == 0:
+        if maximizingPlayer:
+            return float("-inf")
+        else:
+            return float("inf")
+
+    # Two-king draw detection
+    pieces = list(board.get_pieces())
+    if len(pieces) == 2:
+        if pieces[0].name == "King" and pieces[1].name == "King":
+            return 0
+
+    # Depth == 0 evaluation
+    if depth == 0:
+        return evaluate_board(board, player)
+
+    # Maximizing or minimizing recursion
+    if maximizingPlayer:
+        maxEval = float("-inf")
+        for piece, piece_movement_option in legal:
+            temp_board = board.clone()
+            temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
+            temp_piece.move(temp_move)
+
+            current_score = minimax_recursive(temp_board, player, depth - 1, False)
+
+            maxEval = max(maxEval, current_score)
+        return maxEval
+
+    else:
+        minEval = float("inf")
+        for piece, piece_movement_option in legal:
+            temp_board = board.clone()
+            temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
+            temp_piece.move(temp_move)
+
+            current_score = minimax_recursive(temp_board, player, depth - 1, True)
+
+            minEval = min(minEval, current_score)
+
+        return minEval
+
+def recursive_minimax_algorithm(board, player, depth):
+    best_score = float("-inf")
+    best_move = None
+
+    legal = list_legal_moves_for(board, player)
+
+    for piece, piece_movement_option in legal:
+        temp_board = board.clone()
+        temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
+        temp_piece.move(temp_move)
+
+        current_score = minimax_recursive(temp_board, player, depth - 1, False)
+        if current_score > best_score:
+            best_score = current_score
+            best_move = (piece, piece_movement_option)
+
+    if best_move is not None:
+        piece, move_opt = best_move
+    elif legal:
+        piece, move_opt = random.choice(legal)
+    else:
+        piece, move_opt = None, None
+
+    return piece, move_opt
+
 # def minimax(board, player, depth):
 #     if checkmate(board):
 #         if board.current_player == player:
