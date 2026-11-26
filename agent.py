@@ -39,7 +39,7 @@ def agent(board, player, var):
         # piece, move_opt = greedy(board, player)
         # piece, move_opt = random_algorithm(board, player)
     else:
-        piece, move_opt = recursive_minimax_algorithm(board, player, 2)
+        piece, move_opt = recursive_minimax_algorithm(board, player, 3)
         # piece, move_opt = minimax_depth_two(board, player)
         # piece, move_opt = minimax_depth_one(board, player)
         # piece, move_opt = greedy(board, player)
@@ -53,6 +53,7 @@ def greedy(board, player):
     piece, move_opt = None, None
 
     legal = list_legal_moves_for(board, player)
+
 
     # Get checkmate move
     for piece, piece_movement_option in legal:
@@ -149,163 +150,154 @@ def minimax_depth_two(board, player):
         piece, move_opt = random.choice(legal)
     return piece, move_opt
 
-def minimax_recursive(board, player, depth, maximizingPlayer):
-    # Checkmate detection
-    if checkmate(board):
-        if maximizingPlayer:
-            return float("-inf")
-        else:
-            return float("inf")
-
-    # Depth == 0 evaluation
-    if depth == 0:
-        return evaluate_board(board, player)
+def minimax_recursive(board, player, depth,
+                      maximizingPlayer, alpha, beta):
 
     # Generate legal moves
     current_player = board.current_player
     legal = list_legal_moves_for(board, current_player)
+    legal = order_moves(board, legal)
 
-    # Stalemate detection
+    # Checkmate or stalemate
     if len(legal) == 0:
         if maximizingPlayer:
-            return float("-inf")
+            return -10000 - depth
         else:
-            return float("inf")
+            return 10000 + depth
 
-    # Two-king draw detection
+    # Two-king draw
     pieces = list(board.get_pieces())
+
     if len(pieces) == 2:
-        if pieces[0].name == "King" and pieces[1].name == "King":
+        if all(piece.name == "King" for piece in pieces):
             return 0
 
-    # Maximizing or minimizing recursion
+    # Depth limit
+    if depth == 0:
+        return evaluate_board(board, player)
+
+    # Maximizing player
     if maximizingPlayer:
         maxEval = float("-inf")
-        for piece, piece_movement_option in legal:
+
+        for piece, move in legal:
             temp_board = board.clone()
-            temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
+            temp_board, temp_piece, temp_move = copy_piece_move(
+                temp_board, piece, move
+            )
             temp_piece.move(temp_move)
 
-            current_score = minimax_recursive(temp_board, player, depth - 1, False)
+            current_score = minimax_recursive(
+                temp_board, player, depth - 1,
+                False, alpha, beta
+            )
 
             maxEval = max(maxEval, current_score)
-            if maxEval == float("inf"):
+
+            alpha = max(alpha, maxEval)
+
+            if alpha >= beta:
                 break
+
         return maxEval
 
+    # Minimizing player
     else:
         minEval = float("inf")
-        for piece, piece_movement_option in legal:
+
+        for piece, move in legal:
             temp_board = board.clone()
-            temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
+            temp_board, temp_piece, temp_move = copy_piece_move(
+                temp_board, piece, move
+            )
             temp_piece.move(temp_move)
 
-            current_score = minimax_recursive(temp_board, player, depth - 1, True)
+            current_score = minimax_recursive(
+                temp_board, player, depth - 1,
+                True, alpha, beta
+            )
 
             minEval = min(minEval, current_score)
-            if minEval == float("-inf"):
+
+            beta = min(beta, minEval)
+
+            if alpha >= beta:
                 break
 
         return minEval
 
 def recursive_minimax_algorithm(board, player, depth):
+
     best_score = float("-inf")
     best_move = None
 
-    legal = list_legal_moves_for(board, player)
+    alpha = float("-inf")
+    beta = float("inf")
 
-    for piece, piece_movement_option in legal:
+    legal = list_legal_moves_for(board, player)
+    legal = order_moves(board, legal)
+
+    if not legal:
+        return None, None
+
+    best_move = legal[0]
+
+    for piece, move in legal:
+
         temp_board = board.clone()
-        temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
+        temp_board, temp_piece, temp_move = copy_piece_move(
+            temp_board, piece, move
+        )
         temp_piece.move(temp_move)
 
-        current_score = minimax_recursive(temp_board, player, depth - 1, False)
+        current_score = minimax_recursive(
+            temp_board, player, depth - 1,
+            False, alpha, beta
+        )
+
         if current_score > best_score:
             best_score = current_score
-            best_move = (piece, piece_movement_option)
+            best_move = (piece, move)
 
-            if best_score == float("inf"):
-                break
+        alpha = max(alpha, best_score)
 
-    if best_move is not None:
-        piece, move_opt = best_move
-    elif legal:
-        piece, move_opt = random.choice(legal)
-    else:
-        piece, move_opt = None, None
+    return best_move
 
-    return piece, move_opt
+def order_moves(board, legal):
 
-# def minimax(board, player, depth):
-#     if checkmate(board):
-#         if board.current_player == player:
-#             return float("-inf")
-#         else:
-#             return float("inf")
+    PIECE_VALUES = {
+    "Pawn": 1,
+    "Knight": 3,
+    "Bishop": 3,
+    "Right": 8,
+    "Queen": 9,
+    "King": 0
+    }
 
-#     current_player = board.current_player
-#     legal = list_legal_moves_for(board, current_player)
+    pieces = {
+        piece.position: piece
+        for piece in board.get_pieces()
+    }
 
-#     if len(legal) == 0:
-#         if current_player == player:
-#             return float("-inf")
-#         else:
-#             return float("inf")
+    def move_score(action):
 
-#     pieces = list(board.get_pieces())
-#     if len(pieces) == 2:
-#         if pieces[0].name == "King" and pieces[1].name == "King":
-#             return 0
+        piece, move = action
+        score = 0
 
-#     if depth == 0:
-#         return evaluate_board(board, player)
+        for position in move.captures:
 
-#     if current_player == player:
-#         best_score = float("-inf")
-#     else:
-#         best_score = float("inf")
+            captured = pieces.get(position)
 
-#     for piece, piece_movement_option in legal:
-#         temp_board = board.clone()
-#         temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
-#         temp_piece.move(temp_move)
+            if captured is not None:
 
-#         current_score = minimax(temp_board, player, depth - 1)
+                victim_value = PIECE_VALUES[captured.name]
+                attacker_value = PIECE_VALUES[piece.name]
 
-#         if current_player == player:
-#             best_score = max(best_score, current_score)
-#         else:
-#             best_score = min(best_score, current_score)
+                score += 10 * victim_value - attacker_value
 
-#     return best_score
+        return score
 
-# def minimax_agent(board, player, depth):
-#     piece, move_opt = None, None
-
-#     best_score = float("-inf")
-#     best_move = None
-
-#     legal = list_legal_moves_for(board, player)
-
-#     for piece, piece_movement_option in legal:
-#         temp_board = board.clone()
-#         temp_board, temp_piece, temp_move = copy_piece_move(temp_board, piece, piece_movement_option)
-#         temp_piece.move(temp_move)
-
-#         current_score = minimax(temp_board, player, depth - 1)
-
-#         if current_score > best_score:
-#             best_score = current_score
-#             best_move = (piece, piece_movement_option)
-
-#     if best_move is not None:
-#         piece, move_opt = best_move
-#     elif legal:
-#         piece, move_opt = random.choice(legal)
-
-#     return piece, move_opt
-
-
+    return sorted(legal, key=move_score, reverse=True)
 
 def evaluate_board(board, player):
     piece_values = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Right": 8, "Queen": 9, "King": 0}
