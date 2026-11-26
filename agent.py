@@ -34,12 +34,12 @@ def agent(board, player, var):
     print(f"Ply: {var[0]}")
     
     if player.name == "white":
-        piece, move_opt = minimax_depth_two(board, player)
+        # piece, move_opt = minimax_depth_two(board, player)
         # piece, move_opt = minimax_depth_one(board, player)
         # piece, move_opt = greedy(board, player)
-        # piece, move_opt = random_algorithm(board, player)
+        piece, move_opt = random_algorithm(board, player)
     else:
-        # piece, move_opt = minimax_agent(board, player, 2)
+        piece, move_opt = recursive_minimax_algorithm(board, player, 1)
         piece, move_opt = minimax_depth_two(board, player)
         # piece, move_opt = minimax_depth_one(board, player)
         # piece, move_opt = greedy(board, player)
