@@ -34,12 +34,12 @@ def agent(board, player, var):
     print(f"Ply: {var[0]}")
     
     if player.name == "white":
-        # piece, move_opt = minimax_depth_two(board, player)
+        piece, move_opt = minimax_depth_two(board, player)
         # piece, move_opt = minimax_depth_one(board, player)
-        piece, move_opt = greedy(board, player)
+        # piece, move_opt = greedy(board, player)
         # piece, move_opt = random_algorithm(board, player)
     else:
-        piece, move_opt = recursive_minimax_algorithm(board, player, 1)
+        piece, move_opt = recursive_minimax_algorithm(board, player, 2)
         # piece, move_opt = minimax_depth_two(board, player)
         # piece, move_opt = minimax_depth_one(board, player)
         # piece, move_opt = greedy(board, player)
@@ -157,6 +157,10 @@ def minimax_recursive(board, player, depth, maximizingPlayer):
         else:
             return float("inf")
 
+    # Depth == 0 evaluation
+    if depth == 0:
+        return evaluate_board(board, player)
+
     # Generate legal moves
     current_player = board.current_player
     legal = list_legal_moves_for(board, current_player)
@@ -174,10 +178,6 @@ def minimax_recursive(board, player, depth, maximizingPlayer):
         if pieces[0].name == "King" and pieces[1].name == "King":
             return 0
 
-    # Depth == 0 evaluation
-    if depth == 0:
-        return evaluate_board(board, player)
-
     # Maximizing or minimizing recursion
     if maximizingPlayer:
         maxEval = float("-inf")
@@ -189,6 +189,8 @@ def minimax_recursive(board, player, depth, maximizingPlayer):
             current_score = minimax_recursive(temp_board, player, depth - 1, False)
 
             maxEval = max(maxEval, current_score)
+            if maxEval == float("inf"):
+                break
         return maxEval
 
     else:
@@ -201,6 +203,8 @@ def minimax_recursive(board, player, depth, maximizingPlayer):
             current_score = minimax_recursive(temp_board, player, depth - 1, True)
 
             minEval = min(minEval, current_score)
+            if minEval == float("-inf"):
+                break
 
         return minEval
 
@@ -219,6 +223,9 @@ def recursive_minimax_algorithm(board, player, depth):
         if current_score > best_score:
             best_score = current_score
             best_move = (piece, piece_movement_option)
+
+            if best_score == float("inf"):
+                break
 
     if best_move is not None:
         piece, move_opt = best_move
