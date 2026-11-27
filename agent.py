@@ -8,7 +8,8 @@ def agent(board, player, var):
     print(f"Ply: {var[0]}")
 
     if player.name == "white":
-        return minimax_depth_two(board, player)
+        return improved_minimax(board, player, var)
+        # return minimax_depth_two(board, player)
         # return minimax_depth_one(board, player)
         # return greedy(board, player)
         # return random_algorithm(board, player)
